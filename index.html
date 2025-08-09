@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematichub - Complete Entertainment Platform</title>
+    <meta name="description" content="Watch Movies, Web Series, Anime - All Categories with Episode Management">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --secondary-color: #ff6b6b;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border-color: #333333;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --admin-primary: #1e3a8a;
+            --anime-color: #ff69b4;
+            --hollywood-color: #ffd700;
+            --bollywood-color: #ff8c00;
+            --south-color: #32cd32;
+            --webseries-color: #9370db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-y: scroll;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--dark-bg), var(--card-bg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--primary-color);
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+        }
+
+        .nav-logo h1 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .nav-logo span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 1rem;
+        }
+
+        .nav-menu a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 0.7rem 1rem;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            transform: translateY(-2px);
+        }
+
+        /* Enhanced Search Styles */
+        .search-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .search-container:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.2);
+        }
+
+        .search-container input {
+            background: transparent;
+            border: none;
+            padding: 0.7rem 1rem;
+            color: var(--text-primary);
+            outline: none;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-container button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: var(--text-primary);
+            padding: 0.7rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-container button:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        }
+
+        /* Search result highlighting */
+        mark {
+            background: var(--primary-color) !important;
+            color: white !important;
+            padding: 0.1rem 0.3rem !important;
+            border-radius: 3px !important;
+            font-weight: bold !important;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.4)), 
+                        url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-primary);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--text-primary);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(229, 9, 20, 0.3);
+        }
+
+        /* Category Navigation */
+        .category-nav {
+            background: var(--card-bg);
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-nav-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .category-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .category-btn.active,
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.3);
+        }
+
+        .category-btn.anime.active { border-color: var(--anime-color); color: var(--anime-color); }
+        .category-btn.hollywood.active { border-color: var(--hollywood-color); color: var(--hollywood-color); }
+        .category-btn.bollywood.active { border-color: var(--bollywood-color); color: var(--bollywood-color); }
+        .category-btn.south.active { border-color: var(--south-color); color: var(--south-color); }
+        .category-btn.webseries.active { border-color: var(--webseries-color); color: var(--webseries-color); }
+
+        /* Sections */
+        .section {
+            padding: 4rem 0;
+        }
+
+        .section:nth-child(even) {
+            background: linear-gradient(135deg, var(--card-bg), var(--dark-bg));
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(229, 9, 20, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .content-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .content-info {
+            padding: 1.5rem;
+        }
+
+        .content-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .content-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .content-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .watch-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-primary);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .watch-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Category Badges */
+        .category-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.3rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-anime { background: var(--anime-color); color: white; }
+        .badge-hollywood { background: var(--hollywood-color); color: black; }
+        .badge-bollywood { background: var(--bollywood-color); color: white; }
+        .badge-south { background: var(--south-color); color: white; }
+        .badge-webseries { background: var(--webseries-color); color: white; }
+        .badge-regional { background: #17a2b8; color: white; }
+        .badge-documentary { background: #6c757d; color: white; }
+
+        /* Web Series Specific */
+        .series-card {
+            border-left: 4px solid var(--webseries-color);
+        }
+
+        .series-info {
+            background: rgba(147, 112, 219, 0.1);
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        .episode-count {
+            background: var(--webseries-color);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+
+        /* Video Player Modal */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid var(--primary-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            min-height: 400px;
+        }
+
+        .video-container video,
+        .video-container iframe {
+            width: 100%;
+            height: 400px;
+            background: #000;
+        }
+
+        .modal-info {
+            padding: 1.5rem;
+        }
+
+        .episode-playlist {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .episode-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            background: var(--dark-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .episode-item:hover,
+        .episode-item.current {
+            background: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .episode-number {
+            background: var(--webseries-color);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 1rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-bg);
+            z-index: 3000;
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: var(--admin-primary);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+        }
+
+        .admin-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .admin-close {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .admin-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .admin-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .admin-tab.active {
+            color: var(--admin-primary);
+            border-bottom-color: var(--admin-primary);
+        }
+
+        .admin-section {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-form {
+            display: grid;
+            gap: 1.5rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 1rem;
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .file-upload {
+            position: relative;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-btn {
+            display: block;
+            background: var(--admin-primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-btn:hover {
+            background: #1e40af;
+        }
+
+        .file-preview {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--dark-bg);
+            border-radius: 8px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--border-color);
+        }
+
+        .file-preview.has-image {
+            border-color: var(--success-color);
+        }
+
+        .file-preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+        }
+
+        .admin-btn {
+            background: var(--admin-primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .admin-btn:hover {
+            background: #1e40af;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn-success {
+            background: var(--success-color);
+        }
+
+        .admin-btn-danger {
+            background: var(--error-color);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: var(--success-color);
+        }
+
+        .notification.error {
+            background: var(--error-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Series Episode Manager */
+        .episode-manager {
+            background: rgba(147, 112, 219, 0.1);
+            border: 1px solid var(--webseries-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .episode-manager.show {
+            display: block;
+        }
+
+        /* Search Results Info */
+        .search-results-info {
+            text-align: center;
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 1rem;
+            background: rgba(229, 9, 20, 0.1);
+            border-radius: 8px;
+        }
+
+        /* Clear Search Button */
+        .clear-search-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .clear-search-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu { display: none; }
+            .hero-title { font-size: 2.5rem; }
+            .hero-buttons { flex-direction: column; }
+            .content-grid { grid-template-columns: 1fr; }
+            .search-container input { width: 150px; }
+            .form-row { grid-template-columns: 1fr; }
+            .category-nav-container { justify-content: center; }
+            .admin-tabs { justify-content: center; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">🎬 CINEMATICHUB</div>
+            <div class="loading-spinner"></div>
+            <div>Loading entertainment platform...</div>
+        </div>
+    </div>
+
+    <!-- Main Website -->
+    <div id="mainWebsite">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h1>🎬 CINEMATICHUB</h1>
+                    <span>Complete Entertainment Platform</span>
+                </div>
+                
+                <ul class="nav-menu">
+                    <li><a href="#home" onclick="scrollToSection('home')">Home</a></li>
+                    <li><a href="#content" onclick="scrollToSection('content')">Browse</a></li>
+                    <li><a href="#about" onclick="scrollToSection('about')">About</a></li>
+                    <li><a href="#" onclick="showAdminPanel()">🔐 Admin</a></li>
+                </ul>
+                
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Search movies, series, anime..." autocomplete="off" spellcheck="false">
+                    <button onclick="performSearch()">🔍</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">CINEMATICHUB</h1>
+                <p class="hero-subtitle">Movies, Web Series, Anime & More</p>
+                <p class="hero-description">Complete entertainment platform with unlimited content across all categories. Watch movies, binge web series, enjoy anime - all with enhanced search functionality.</p>
+                
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="scrollToSection('content')">
+                        🎬 Start Watching
+                    </button>
+                    <button class="btn btn-secondary" onclick="showAdminPanel()">
+                        📤 Upload Content
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Navigation -->
+        <section class="category-nav">
+            <div class="container">
+                <div class="category-nav-container">
+                    <button class="category-btn all active" onclick="filterByCategory('all')">🎬 All</button>
+                    <button class="category-btn anime" onclick="filterByCategory('anime')">🌸 Anime</button>
+                    <button class="category-btn hollywood" onclick="filterByCategory('hollywood')">🎭 Hollywood</button>
+                    <button class="category-btn bollywood" onclick="filterByCategory('bollywood')">💃 Bollywood</button>
+                    <button class="category-btn south" onclick="filterByCategory('south')">🎪 South Indian</button>
+                    <button class="category-btn webseries" onclick="filterByCategory('webseries')">📺 Web Series</button>
+                    <button class="category-btn regional" onclick="filterByCategory('regional')">🎵 Regional</button>
+                    <button class="category-btn documentary" onclick="filterByCategory('documentary')">📚 Documentary</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Section -->
+        <section id="content" class="section">
+            <div class="container">
+                <h2 class="section-title" id="sectionTitleText">
+                    <span>🎥</span> <span id="categoryTitle">All Content</span>
+                </h2>
+                
+                <div class="content-grid" id="contentGrid">
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+                        <h3>🎬 Ready for Content!</h3>
+                        <p>Upload movies, web series, anime and more through admin panel</p>
+                        <button class="btn btn-primary" onclick="showAdminPanel()" style="margin-top: 1rem;">
+                            📤 Start Uploading
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="container">
+                <h2 class="section-title">About Cinematichub</h2>
+                <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                    <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 2rem;">
+                        Complete entertainment platform supporting all categories with advanced search and web series management.
+                    </p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 3rem;">
+                        <div style="background: var(--card-bg); padding: 2rem; border-radius: 15px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+                            <h3>Enhanced Search</h3>
+                            <p style="color: var(--text-secondary); margin-top: 1rem;">Real-time search with highlighting across all content</p>
+                        </div>
+                        <div style="background: var(--card-bg); padding: 2rem; border-radius: 15px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📺</div>
+                            <h3>Web Series</h3>
+                            <p style="color: var(--text-secondary); margin-top: 1rem;">Season & episode auto-play functionality</p>
+                        </div>
+                        <div style="background: var(--card-bg); padding: 2rem; border-radius: 15px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🎭</div>
+                            <h3>Multi-Category</h3>
+                            <p style="color: var(--text-secondary); margin-top: 1rem;">Hollywood, Bollywood, South, Regional, Anime</p>
+                        </div>
+                        <div style="background: var(--card-bg); padding: 2rem; border-radius: 15px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📤</div>
+                            <h3>Unlimited Upload</h3>
+                            <p style="color: var(--text-secondary); margin-top: 1rem;">Auto-categorization and organization</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div id="videoModal" class="video-modal">
+        <div class="modal-backdrop" onclick="closeVideoPlayer()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="videoTitle">Now Playing</h3>
+                <button class="modal-close" onclick="closeVideoPlayer()">×</button>
+            </div>
+            <div class="video-container" id="videoContainer">
+                <video id="videoPlayer" controls preload="metadata">
+                    <source src="" type="video/mp4">
+                    Your browser doesn't support video playback.
+                </video>
+            </div>
+            <div class="modal-info" id="videoInfo">
+                <!-- Content info will be displayed here -->
+            </div>
+            <div id="episodePlaylist" class="episode-playlist" style="display: none;">
+                <h4>Episodes:</h4>
+                <div id="episodeList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-panel">
+        <div class="admin-header">
+            <div class="admin-header-content">
+                <div class="admin-title">🔐 Cinematichub Admin Panel</div>
+                <button class="admin-close" onclick="hideAdminPanel()">✕ Close</button>
+            </div>
+        </div>
+        
+        <div class="admin-content">
+            <!-- Admin Login -->
+            <div id="adminLogin" class="admin-section active">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Admin Authentication</h2>
+                <div class="admin-form">
+                    <div class="form-group">
+                        <label>Username:</label>
+                        <input type="text" id="adminUsername" placeholder="Enter authorized username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="adminPassword" placeholder="Enter secure password">
+                    </div>
+                    <button class="admin-btn" onclick="adminLogin()">🔐 Secure Login</button>
+                    
+                    <div style="background: rgba(30, 58, 138, 0.1); border: 1px solid var(--admin-primary); border-radius: 8px; padding: 1rem; margin-top: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+                        <p><strong>🔒 Authorized Access Required</strong></p>
+                        <p>Multi-category content management system with enhanced search capabilities.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" class="admin-section">
+                <div class="admin-tabs">
+                    <button class="admin-tab active" onclick="showAdminTab('upload')">📤 Upload Content</button>
+                    <button class="admin-tab" onclick="showAdminTab('webseries')">📺 Web Series Manager</button>
+                    <button class="admin-tab" onclick="showAdminTab('manage')">🎬 Manage Content</button>
+                    <button class="admin-tab" onclick="showAdminTab('categories')">📁 Categories</button>
+                    <button class="admin-tab" onclick="showAdminTab('settings')">⚙️ Settings</button>
+                </div>
+                
+                <!-- Upload Tab -->
+                <div id="uploadTab" class="admin-section active">
+                    <h3>Upload Content (Movies/Episodes)</h3>
+                    <form class="admin-form" onsubmit="uploadContent(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Content Type *</label>
+                                <select name="contentType" id="contentType" required onchange="toggleContentFields()">
+                                    <option value="">Select Type</option>
+                                    <option value="movie">Movie</option>
+                                    <option value="webseries">Web Series Episode</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Category *</label>
+                                <select name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="anime">🌸 Anime</option>
+                                    <option value="hollywood">🎭 Hollywood</option>
+                                    <option value="bollywood">💃 Bollywood</option>
+                                    <option value="south">🎪 South Indian</option>
+                                    <option value="webseries">📺 Web Series</option>
+                                    <option value="regional">🎵 Regional</option>
+                                    <option value="documentary">📚 Documentary</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Title *</label>
+                                <input type="text" name="title" required placeholder="Enter title">
+                            </div>
+                            <div class="form-group">
+                                <label>Release Year</label>
+                                <input type="number" name="year" min="1900" max="2030" placeholder="2024">
+                            </div>
+                        </div>
+
+                        <!-- Web Series Fields -->
+                        <div id="webSeriesFields" class="episode-manager">
+                            <h4>📺 Web Series Information</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Series Name *</label>
+                                    <input type="text" name="seriesName" placeholder="Enter series name">
+                                </div>
+                                <div class="form-group">
+                                    <label>Season Number *</label>
+                                    <input type="number" name="seasonNumber" min="1" placeholder="1">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Episode Number *</label>
+                                    <input type="number" name="episodeNumber" min="1" placeholder="1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Episode Title</label>
+                                    <input type="text" name="episodeTitle" placeholder="Episode title (optional)">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Genre</label>
+                                <select name="genre">
+                                    <option value="">Select Genre</option>
+                                    <option value="action">Action</option>
+                                    <option value="comedy">Comedy</option>
+                                    <option value="drama">Drama</option>
+                                    <option value="horror">Horror</option>
+                                    <option value="romance">Romance</option>
+                                    <option value="scifi">Sci-Fi</option>
+                                    <option value="thriller">Thriller</option>
+                                    <option value="fantasy">Fantasy</option>
+                                    <option value="adventure">Adventure</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Language</label>
+                                <select name="language">
+                                    <option value="hindi">Hindi</option>
+                                    <option value="english">English</option>
+                                    <option value="tamil">Tamil</option>
+                                    <option value="telugu">Telugu</option>
+                                    <option value="malayalam">Malayalam</option>
+                                    <option value="kannada">Kannada</option>
+                                    <option value="punjabi">Punjabi</option>
+                                    <option value="marathi">Marathi</option>
+                                    <option value="bengali">Bengali</option>
+                                    <option value="japanese">Japanese</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Description *</label>
+                            <textarea name="description" rows="4" required placeholder="Enter description..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Poster Image *</label>
+                                <div class="file-upload">
+                                    <input type="file" id="contentPoster" accept="image/*" required>
+                                    <label for="contentPoster" class="file-upload-btn">📁 Choose Poster</label>
+                                    <div id="posterPreview" class="file-preview">No image selected</div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Video URL *</label>
+                                <input type="url" name="videoUrl" required placeholder="YouTube, video file, or streaming URL">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Rating (1-10)</label>
+                                <input type="number" name="rating" min="1" max="10" step="0.1" placeholder="8.5">
+                            </div>
+                            <div class="form-group">
+                                <label>Duration</label>
+                                <input type="text" name="duration" placeholder="2h 15m or 45min">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="featured"> 
+                                Mark as Featured Content
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="admin-btn admin-btn-success">🚀 Upload Content</button>
+                    </form>
+                </div>
+                
+                <!-- Web Series Manager Tab -->
+                <div id="webseriesTab" class="admin-section">
+                    <h3>📺 Web Series Manager</h3>
+                    <div id="webSeriesManager">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            <h4>🎬 Web Series Management</h4>
+                            <p>Upload episodes to automatically group them into series with season/episode organization</p>
+                            <p style="margin-top: 1rem; font-size: 0.9rem;">Episodes with the same series name will be automatically grouped together</p>
+                        </div>
+                        <div id="seriesGroupsList"></div>
+                    </div>
+                </div>
+                
+                <!-- Manage Content Tab -->
+                <div id="manageTab" class="admin-section">
+                    <h3>🎬 Manage All Content</h3>
+                    <div style="margin-bottom: 2rem;">
+                        <select id="manageFilter" onchange="filterManageContent()">
+                            <option value="all">All Content</option>
+                            <option value="movies">Movies Only</option>
+                            <option value="webseries">Web Series Only</option>
+                            <option value="anime">Anime</option>
+                            <option value="hollywood">Hollywood</option>
+                            <option value="bollywood">Bollywood</option>
+                            <option value="south">South Indian</option>
+                            <option value="regional">Regional</option>
+                            <option value="documentary">Documentary</option>
+                        </select>
+                    </div>
+                    <div id="contentTable">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            <p>Content will be displayed here after upload</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Categories Tab -->
+                <div id="categoriesTab" class="admin-section">
+                    <h3>📁 Category Management</h3>
+                    <div id="categoryStats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <!-- Category stats will be displayed here -->
+                    </div>
+                </div>
+                
+                <!-- Settings Tab -->
+                <div id="settingsTab" class="admin-section">
+                    <h3>⚙️ Platform Settings</h3>
+                    <div class="admin-form">
+                        <div class="form-group">
+                            <label>Platform Name</label>
+                            <input type="text" id="platformName" value="Cinematichub">
+                        </div>
+                        <div class="form-group">
+                            <label>Auto-Play Next Episode</label>
+                            <select id="autoPlaySetting">
+                                <option value="enabled">Enabled (Recommended)</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Default Video Quality</label>
+                            <select id="defaultQuality">
+                                <option value="auto">Auto (Recommended)</option>
+                                <option value="1080p">1080p HD</option>
+                                <option value="720p">720p HD</option>
+                                <option value="480p">480p SD</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Search Functionality</label>
+                            <select id="searchMode">
+                                <option value="realtime">Real-time Search (Recommended)</option>
+                                <option value="onenter">Search on Enter</option>
+                                <option value="manual">Manual Search</option>
+                            </select>
+                        </div>
+                        <button class="admin-btn admin-btn-success" onclick="saveSettings()">💾 Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cinematichub - Complete Multi-Category Platform with Enhanced Search
+        'use strict';
+
+        // Global Variables
+        let allContent = [];
+        let filteredContent = [];
+        let currentCategory = 'all';
+        let isAdminLoggedIn = false;
+        let currentPlayingEpisode = null;
+        let currentSeries = null;
+        let searchTimeout;
+
+        // Admin Credentials (Hidden from users)
+        const ADMIN_CREDENTIALS = {
+            username: 'ajj799',
+            password: '9198440691'
+        };
+
+        // Category Configuration
+        const categories = {
+            'all': { name: 'All Content', icon: '🎬', color: '--primary-color' },
+            'anime': { name: 'Anime', icon: '🌸', color: '--anime-color' },
+            'hollywood': { name: 'Hollywood', icon: '🎭', color: '--hollywood-color' },
+            'bollywood': { name: 'Bollywood', icon: '💃', color: '--bollywood-color' },
+            'south': { name: 'South Indian', icon: '🎪', color: '--south-color' },
+            'webseries': { name: 'Web Series', icon: '📺', color: '--webseries-color' },
+            'regional': { name: 'Regional', icon: '🎵', color: '#17a2b8' },
+            'documentary': { name: 'Documentary', icon: '📚', color: '#6c757d' }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎬 Cinematichub Multi-Category Platform initializing...');
+            
+            setTimeout(() => {
+                hideLoadingScreen();
+                loadAllContent();
+                updateCategoryStats();
+                setupEventListeners();
+                initializeEnhancedSearch();
+                console.log('✅ Platform loaded successfully with enhanced search!');
+            }, 800);
+        });
+
+        function hideLoadingScreen() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            if (loadingScreen) {
+                loadingScreen.classList.add('hidden');
+            }
+        }
+
+        function setupEventListeners() {
+            // File upload preview
+            document.getElementById('contentPoster').addEventListener('change', handlePosterPreview);
+            
+            // Content type change
+            document.getElementById('contentType').addEventListener('change', toggleContentFields);
+        }
+
+        // ENHANCED SEARCH SYSTEM - COMPLETE IMPLEMENTATION
+        function initializeEnhancedSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            // Real-time search with debounce (300ms delay)
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    performSearch();
+                }, 300);
+            });
+            
+            // Search on Enter key
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performSearch();
+                }
+            });
+            
+            // Clear search on Escape
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    e.target.value = '';
+                    performSearch();
+                }
+            });
+            
+            console.log('🔍 Enhanced search system initialized');
+        }
+
+        // ENHANCED SEARCH FUNCTION - FIXED AND COMPLETE
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            console.log('🔍 Searching for:', searchTerm);
+            
+            if (searchTerm === '') {
+                // Reset to current category if search is empty
+                if (currentCategory === 'all') {
+                    filteredContent = [...allContent];
+                } else {
+                    filteredContent = allContent.filter(c => c.category === currentCategory);
+                }
+            } else {
+                // Get base content based on current category
+                const baseContent = currentCategory === 'all' ? allContent : allContent.filter(c => c.category === currentCategory);
+                
+                // Enhanced search - multiple fields + multi-word support
+                filteredContent = baseContent.filter(content => {
+                    const searchFields = [
+                        content.title,
+                        content.description,
+                        content.genre,
+                        content.language,
+                        content.category,
+                        content.seriesName, // For web series
+                        content.episodeTitle, // For episodes
+                        (content.year || '').toString()
+                    ].filter(Boolean); // Remove undefined/null values
+                    
+                    // Check if search term exists in any field
+                    return searchFields.some(field => 
+                        field.toLowerCase().includes(searchTerm)
+                    );
+                });
+                
+                console.log(`🎬 Found ${filteredContent.length} results for "${searchTerm}"`);
+            }
+            
+            displayContent();
+            updateSearchResultsCount(searchTerm, filteredContent.length);
+        }
+
+        // Display search results count
+        function updateSearchResultsCount(searchTerm, count) {
+            const categoryTitle = document.getElementById('categoryTitle');
+            if (searchTerm && searchTerm.trim() !== '') {
+                categoryTitle.innerHTML = `🔍 Search: "${searchTerm}" (${count} results)`;
+            } else {
+                const categoryInfo = categories[currentCategory];
+                categoryTitle.innerHTML = `${categoryInfo.icon} ${categoryInfo.name}`;
+            }
+        }
+
+        // Search result highlighting
+        function highlightSearchTerm(text, searchTerm) {
+            if (!searchTerm || !text) return text;
+            
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<mark style="background: var(--primary-color); color: white; padding: 0.1rem 0.3rem; border-radius: 3px;">$1</mark>');
+        }
+
+        // Clear search function
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            performSearch();
+        }
+
+        function toggleContentFields() {
+            const contentType = document.getElementById('contentType').value;
+            const webSeriesFields = document.getElementById('webSeriesFields');
+            
+            if (contentType === 'webseries') {
+                webSeriesFields.classList.add('show');
+                document.querySelector('input[name="seriesName"]').required = true;
+                document.querySelector('input[name="seasonNumber"]').required = true;
+                document.querySelector('input[name="episodeNumber"]').required = true;
+            } else {
+                webSeriesFields.classList.remove('show');
+                document.querySelector('input[name="seriesName"]').required = false;
+                document.querySelector('input[name="seasonNumber"]').required = false;
+                document.querySelector('input[name="episodeNumber"]').required = false;
+            }
+        }
+
+        function handlePosterPreview(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('posterPreview');
+            
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showNotification('❌ File too large! Max 5MB allowed.', 'error');
+                    event.target.value = '';
+                    return;
+                }
+                
+                if (!file.type.startsWith('image/')) {
+                    showNotification('❌ Please select an image file!', 'error');
+                    event.target.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.classList.add('has-image');
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview">
+                        <p style="margin-top: 1rem; color: var(--success-color);">✅ ${file.name}</p>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">Size: ${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    `;
+                };
+                reader.readAsDataURL(file);
+                
+            } else {
+                preview.classList.remove('has-image');
+                preview.innerHTML = 'No image selected';
+            }
+        }
+
+        function uploadContent(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const posterFile = document.getElementById('contentPoster').files[0];
+            
+            if (!posterFile) {
+                showNotification('❌ Please select a poster image!', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const contentType = formData.get('contentType');
+                
+                const contentData = {
+                    id: Date.now(),
+                    type: contentType,
+                    title: formData.get('title'),
+                    category: formData.get('category'),
+                    genre: formData.get('genre') || 'General',
+                    language: formData.get('language') || 'Hindi',
+                    year: parseInt(formData.get('year')) || new Date().getFullYear(),
+                    rating: parseFloat(formData.get('rating')) || (Math.random() * 3 + 7).toFixed(1),
+                    duration: formData.get('duration') || (contentType === 'webseries' ? '45min' : '2h 00m'),
+                    description: formData.get('description'),
+                    poster: e.target.result,
+                    videoUrl: formData.get('videoUrl'),
+                    featured: formData.get('featured') === 'on',
+                    uploadDate: new Date().toISOString(),
+                    views: 0
+                };
+
+                if (contentType === 'webseries') {
+                    contentData.seriesName = formData.get('seriesName');
+                    contentData.seasonNumber = parseInt(formData.get('seasonNumber'));
+                    contentData.episodeNumber = parseInt(formData.get('episodeNumber'));
+                    contentData.episodeTitle = formData.get('episodeTitle') || `Episode ${contentData.episodeNumber}`;
+                    contentData.seriesId = contentData.seriesName.toLowerCase().replace(/\s+/g, '-');
+                }
+                
+                allContent.push(contentData);
+                localStorage.setItem('cinematichub_content', JSON.stringify(allContent));
+                
+                loadAllContent();
+                updateCategoryStats();
+                loadContentTable();
+                loadWebSeriesManager();
+                
+                event.target.reset();
+                document.getElementById('posterPreview').innerHTML = 'No image selected';
+                document.getElementById('posterPreview').classList.remove('has-image');
+                document.getElementById('webSeriesFields').classList.remove('show');
+                
+                const successMsg = contentType === 'webseries' 
+                    ? `✅ Episode "${contentData.episodeTitle}" added to series "${contentData.seriesName}"!`
+                    : `✅ "${contentData.title}" uploaded successfully!`;
+                
+                showNotification(successMsg, 'success');
+            };
+            reader.readAsDataURL(posterFile);
+        }
+
+        function loadAllContent() {
+            try {
+                const saved = localStorage.getItem('cinematichub_content');
+                if (saved) {
+                    allContent = JSON.parse(saved);
+                }
+            } catch (error) {
+                console.error('Error loading content:', error);
+            }
+            
+            filteredContent = [...allContent];
+            displayContent();
+        }
+
+        function displayContent() {
+            const contentGrid = document.getElementById('contentGrid');
+            
+            if (filteredContent.length === 0) {
+                const searchTerm = document.getElementById('searchInput').value.trim();
+                if (searchTerm) {
+                    contentGrid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            <h3>🔍 No results found</h3>
+                            <p>No content found for "<strong>${searchTerm}</strong>"</p>
+                            <p style="margin-top: 1rem;">Try searching with different keywords or browse categories</p>
+                            <button class="clear-search-btn" onclick="clearSearch()">
+                                🗑️ Clear Search
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    contentGrid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            <h3>🎬 Ready for Content!</h3>
+                            <p>Upload movies, web series, anime and more through admin panel</p>
+                            <button class="btn btn-primary" onclick="showAdminPanel()" style="margin-top: 1rem;">
+                                📤 Start Uploading
+                            </button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            const groupedContent = groupWebSeries(filteredContent);
+            
+            contentGrid.innerHTML = groupedContent.map(item => {
+                if (item.type === 'series') {
+                    return createSeriesCardWithHighlight(item);
+                } else {
+                    return createContentCardWithHighlight(item);
+                }
+            }).join('');
+        }
+
+        function groupWebSeries(content) {
+            const grouped = [];
+            const seriesMap = new Map();
+            
+            content.forEach(item => {
+                if (item.type === 'webseries') {
+                    if (!seriesMap.has(item.seriesId)) {
+                        seriesMap.set(item.seriesId, {
+                            type: 'series',
+                            id: item.seriesId,
+                            seriesName: item.seriesName,
+                            category: item.category,
+                            genre: item.genre,
+                            language: item.language,
+                            year: item.year,
+                            rating: item.rating,
+                            description: item.description,
+                            poster: item.poster,
+                            featured: item.featured,
+                            episodes: []
+                        });
+                    }
+                    seriesMap.get(item.seriesId).episodes.push(item);
+                } else {
+                    grouped.push(item);
+                }
+            });
+            
+            seriesMap.forEach(series => {
+                series.episodes.sort((a, b) => {
+                    if (a.seasonNumber !== b.seasonNumber) {
+                        return a.seasonNumber - b.seasonNumber;
+                    }
+                    return a.episodeNumber - b.episodeNumber;
+                });
+                series.totalEpisodes = series.episodes.length;
+                series.latestSeason = Math.max(...series.episodes.map(ep => ep.seasonNumber));
+            });
+            
+            seriesMap.forEach(series => grouped.push(series));
+            
+            return grouped;
+        }
+
+        // Enhanced content card with search highlighting
+        function createContentCardWithHighlight(content) {
+            const badgeClass = `badge-${content.category}`;
+            const categoryInfo = categories[content.category];
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            const highlightedTitle = highlightSearchTerm(content.title, searchTerm);
+            const highlightedDescription = highlightSearchTerm(content.description, searchTerm);
+            
+            return `
+                <div class="content-card" onclick="playContent('${content.id}')">
+                    <div class="category-badge ${badgeClass}">${categoryInfo.icon} ${categoryInfo.name}</div>
+                    <img src="${content.poster}" alt="${content.title}" class="content-poster" loading="lazy">
+                    <div class="content-info">
+                        <h3 class="content-title">${highlightedTitle}</h3>
+                        <div class="content-meta">
+                            <span>${content.genre}</span>
+                            <span>${content.language}</span>
+                            <span>${content.year}</span>
+                            <span>⭐ ${content.rating}</span>
+                        </div>
+                        <p class="content-description">${highlightedDescription}</p>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                            ⏱️ ${content.duration}
+                        </div>
+                        <button class="watch-btn" onclick="event.stopPropagation(); playContent('${content.id}')">
+                            ▶️ Watch Now
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Enhanced series card with search highlighting
+        function createSeriesCardWithHighlight(series) {
+            const badgeClass = `badge-${series.category}`;
+            const categoryInfo = categories[series.category];
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            const highlightedTitle = highlightSearchTerm(series.seriesName, searchTerm);
+            const highlightedDescription = highlightSearchTerm(series.description, searchTerm);
+            
+            return `
+                <div class="content-card series-card" onclick="showSeriesDetails('${series.id}')">
+                    <div class="category-badge ${badgeClass}">${categoryInfo.icon} ${categoryInfo.name}</div>
+                    <img src="${series.poster}" alt="${series.seriesName}" class="content-poster" loading="lazy">
+                    <div class="content-info">
+                        <h3 class="content-title">${highlightedTitle}</h3>
+                        <div class="series-info">
+                            📺 Web Series <span class="episode-count">${series.totalEpisodes} Episodes</span><br>
+                            🎬 ${series.latestSeason} Season${series.latestSeason > 1 ? 's' : ''}
+                        </div>
+                        <div class="content-meta">
+                            <span>${series.genre}</span>
+                            <span>${series.language}</span>
+                            <span>${series.year}</span>
+                            <span>⭐ ${series.rating}</span>
+                        </div>
+                        <p class="content-description">${highlightedDescription}</p>
+                        <button class="watch-btn" onclick="event.stopPropagation(); showSeriesDetails('${series.id}')">
+                            📺 Watch Series
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterByCategory(category) {
+            currentCategory = category;
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (category === 'all') {
+                filteredContent = [...allContent];
+            } else {
+                filteredContent = allContent.filter(content => content.category === category);
+            }
+            
+            const categoryInfo = categories[category];
+            document.getElementById('categoryTitle').innerHTML = `${categoryInfo.icon} ${categoryInfo.name}`;
+            
+            displayContent();
+            scrollToSection('content');
+        }
+
+        function playContent(contentId) {
+            const content = allContent.find(c => c.id.toString() === contentId.toString());
+            if (!content) return;
+            
+            currentPlayingEpisode = content;
+            
+            const modal = document.getElementById('videoModal');
+            const videoContainer = document.getElementById('videoContainer');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoInfo = document.getElementById('videoInfo');
+            const episodePlaylist = document.getElementById('episodePlaylist');
+            
+            const title = content.type === 'webseries' 
+                ? `${content.seriesName} - S${content.seasonNumber}E${content.episodeNumber}: ${content.episodeTitle}`
+                : content.title;
+            videoTitle.textContent = title;
+            
+            setupVideoPlayer(content.videoUrl, videoContainer);
+            
+            videoInfo.innerHTML = `
+                <h4>${title}</h4>
+                <div style="margin: 1rem 0;">
+                    <span style="margin-right: 1rem;">⭐ ${content.rating}</span>
+                    <span style="margin-right: 1rem;">📅 ${content.year}</span>
+                    <span style="margin-right: 1rem;">⏱️ ${content.duration}</span>
+                    <span style="margin-right: 1rem;">🎭 ${content.genre}</span>
+                    <span style="margin-right: 1rem;">🗣️ ${content.language}</span>
+                </div>
+                <p>${content.description}</p>
+            `;
+            
+            if (content.type === 'webseries') {
+                setupEpisodePlaylist(content);
+                episodePlaylist.style.display = 'block';
+            } else {
+                episodePlaylist.style.display = 'none';
+            }
+            
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            content.views = (content.views || 0) + 1;
+            localStorage.setItem('cinematichub_content', JSON.stringify(allContent));
+        }
+
+        function setupVideoPlayer(videoUrl, container) {
+            if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
+                const videoId = extractYouTubeVideoId(videoUrl);
+                if (videoId) {
+                    container.innerHTML = `
+                        <iframe width="100%" height="400" 
+                                src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" 
+                                frameborder="0" allowfullscreen>
+                        </iframe>
+                    `;
+                }
+            } else {
+                container.innerHTML = `
+                    <video controls autoplay style="width: 100%; height: 400px;" onended="playNextEpisode()">
+                        <source src="${videoUrl}" type="video/mp4">
+                        Your browser doesn't support video playback.
+                    </video>
+                `;
+            }
+        }
+
+        function extractYouTubeVideoId(url) {
+            const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/);
+            return match ? match[1] : null;
+        }
+
+        function setupEpisodePlaylist(currentEpisode) {
+            const seriesEpisodes = allContent.filter(c => 
+                c.type === 'webseries' && c.seriesId === currentEpisode.seriesId
+            ).sort((a, b) => {
+                if (a.seasonNumber !== b.seasonNumber) {
+                    return a.seasonNumber - b.seasonNumber;
+                }
+                return a.episodeNumber - b.episodeNumber;
+            });
+            
+            const episodeList = document.getElementById('episodeList');
+            episodeList.innerHTML = seriesEpisodes.map(episode => `
+                <div class="episode-item ${episode.id === currentEpisode.id ? 'current' : ''}" 
+                     onclick="playContent('${episode.id}')">
+                    <div class="episode-number">S${episode.seasonNumber}E${episode.episodeNumber}</div>
+                    <div>
+                        <div style="font-weight: 600;">${episode.episodeTitle}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">${episode.duration}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            currentSeries = {
+                episodes: seriesEpisodes,
+                currentIndex: seriesEpisodes.findIndex(ep => ep.id === currentEpisode.id)
+            };
+        }
+
+        function playNextEpisode() {
+            if (!currentSeries || currentSeries.currentIndex >= currentSeries.episodes.length - 1) {
+                showNotification('📺 Series completed! No more episodes.', 'success');
+                return;
+            }
+            
+            const nextEpisode = currentSeries.episodes[currentSeries.currentIndex + 1];
+            showNotification(`▶️ Auto-playing next episode: ${nextEpisode.episodeTitle}`, 'success');
+            
+            setTimeout(() => {
+                playContent(nextEpisode.id);
+            }, 3000);
+        }
+
+        function showSeriesDetails(seriesId) {
+            const seriesEpisodes = allContent.filter(c => 
+                c.type === 'webseries' && c.seriesId === seriesId
+            );
+            
+            if (seriesEpisodes.length === 0) return;
+            
+            const firstEpisode = seriesEpisodes.sort((a, b) => {
+                if (a.seasonNumber !== b.seasonNumber) {
+                    return a.seasonNumber - b.seasonNumber;
+                }
+                return a.episodeNumber - b.episodeNumber;
+            })[0];
+            
+            playContent(firstEpisode.id);
+        }
+
+        function closeVideoPlayer() {
+            const modal = document.getElementById('videoModal');
+            const videoContainer = document.getElementById('videoContainer');
+            
+            videoContainer.innerHTML = `
+                <video id="videoPlayer" controls preload="metadata">
+                    <source src="" type="video/mp4">
+                </video>
+            `;
+            
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            
+            currentPlayingEpisode = null;
+            currentSeries = null;
+        }
+
+        function updateCategoryStats() {
+            const categoryStats = document.getElementById('categoryStats');
+            if (!categoryStats) return;
+            
+            const stats = {};
+            Object.keys(categories).forEach(cat => {
+                if (cat === 'all') {
+                    stats[cat] = allContent.length;
+                } else {
+                    stats[cat] = allContent.filter(c => c.category === cat).length;
+                }
+            });
+            
+            categoryStats.innerHTML = Object.entries(categories).map(([key, info]) => `
+                <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 8px; text-align: center; border-left: 4px solid var(${info.color || '--primary-color'});">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">${info.icon}</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(${info.color || '--primary-color'});">${stats[key] || 0}</div>
+                    <div style="color: var(--text-secondary);">${info.name}</div>
+                </div>
+            `).join('');
+        }
+
+        // Admin Panel Functions
+        function showAdminPanel() {
+            document.getElementById('adminPanel').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            if (!isAdminLoggedIn) {
+                showAdminSection('adminLogin');
+            }
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value.trim();
+            
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                isAdminLoggedIn = true;
+                showAdminSection('adminDashboard');
+                showNotification('✅ Admin access granted! Multi-category system with enhanced search activated.', 'success');
+                loadContentTable();
+                loadWebSeriesManager();
+                updateCategoryStats();
+                
+                document.getElementById('adminUsername').value = '';
+                document.getElementById('adminPassword').value = '';
+                
+            } else {
+                showNotification('❌ Invalid credentials! Access denied.', 'error');
+                document.getElementById('adminUsername').value = '';
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function showAdminSection(sectionId) {
+            document.querySelectorAll('.admin-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function showAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('#adminDashboard .admin-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            if (tabName === 'manage') {
+                loadContentTable();
+            } else if (tabName === 'webseries') {
+                loadWebSeriesManager();
+            } else if (tabName === 'categories') {
+                updateCategoryStats();
+            }
+        }
+
+        function loadContentTable() {
+            const tableDiv = document.getElementById('contentTable');
+            
+            if (allContent.length === 0) {
+                tableDiv.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        <p>No content uploaded yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const filter = document.getElementById('manageFilter')?.value || 'all';
+            let filteredForManage = [...allContent];
+            
+            if (filter !== 'all') {
+                if (filter === 'movies') {
+                    filteredForManage = allContent.filter(c => c.type !== 'webseries');
+                } else if (filter === 'webseries') {
+                    filteredForManage = allContent.filter(c => c.type === 'webseries');
+                } else {
+                    filteredForManage = allContent.filter(c => c.category === filter);
+                }
+            }
+            
+            tableDiv.innerHTML = `
+                <div style="margin-bottom: 1rem; text-align: center; color: var(--success-color);">
+                    📊 Showing ${filteredForManage.length} of ${allContent.length} total items
+                </div>
+                <div style="display: grid; gap: 1rem; max-height: 500px; overflow-y: auto;">
+                    ${filteredForManage.map(content => `
+                        <div style="display: grid; grid-template-columns: 80px 1fr auto; gap: 1rem; padding: 1rem; background: var(--dark-bg); border-radius: 8px; align-items: center;">
+                            <img src="${content.poster}" alt="${content.title}" 
+                                 style="width: 80px; height: 120px; object-fit: cover; border-radius: 4px;">
+                            <div>
+                                <h4>${content.type === 'webseries' ? `${content.seriesName} - ${content.episodeTitle}` : content.title}</h4>
+                                <p style="color: var(--text-secondary); margin: 0.5rem 0;">
+                                    ${categories[content.category].icon} ${content.category} • ${content.genre} • ${content.language} • ${content.year} • ⭐ ${content.rating}
+                                </p>
+                                ${content.type === 'webseries' ? `<p style="color: var(--webseries-color); font-size: 0.8rem;">📺 S${content.seasonNumber}E${content.episodeNumber}</p>` : ''}
+                                <p style="color: var(--text-secondary); font-size: 0.9rem;">${content.description.substring(0, 100)}...</p>
+                                <div style="margin-top: 0.5rem; font-size: 0.8rem;">
+                                    ${content.featured ? '<span style="background: var(--primary-color); color: white; padding: 0.2rem 0.4rem; border-radius: 3px; margin-right: 0.5rem;">Featured</span>' : ''}
+                                    <span style="color: var(--text-secondary);">Views: ${content.views || 0}</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <button class="admin-btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="toggleFeatured('${content.id}')">
+                                    ${content.featured ? 'Unfeature' : 'Feature'}
+                                </button>
+                                <button class="admin-btn admin-btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="deleteContent('${content.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function loadWebSeriesManager() {
+            const managerDiv = document.getElementById('seriesGroupsList');
+            if (!managerDiv) return;
+            
+            const seriesGroups = new Map();
+            allContent.filter(c => c.type === 'webseries').forEach(episode => {
+                if (!seriesGroups.has(episode.seriesId)) {
+                    seriesGroups.set(episode.seriesId, {
+                        seriesName: episode.seriesName,
+                        category: episode.category,
+                        episodes: []
+                    });
+                }
+                seriesGroups.get(episode.seriesId).episodes.push(episode);
+            });
+            
+            if (seriesGroups.size === 0) {
+                managerDiv.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        <p>No web series uploaded yet</p>
+                        <p style="font-size: 0.9rem; margin-top: 1rem;">Upload episodes with same series name to group them automatically</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            managerDiv.innerHTML = Array.from(seriesGroups.entries()).map(([seriesId, series]) => {
+                series.episodes.sort((a, b) => {
+                    if (a.seasonNumber !== b.seasonNumber) return a.seasonNumber - b.seasonNumber;
+                    return a.episodeNumber - b.episodeNumber;
+                });
+                
+                const seasons = new Map();
+                series.episodes.forEach(ep => {
+                    if (!seasons.has(ep.seasonNumber)) {
+                        seasons.set(ep.seasonNumber, []);
+                    }
+                    seasons.get(ep.seasonNumber).push(ep);
+                });
+                
+                return `
+                    <div style="background: var(--card-bg); border-radius: 8px; padding: 1.5rem; margin: 1rem 0; border-left: 4px solid var(--webseries-color);">
+                        <h4 style="color: var(--webseries-color); margin-bottom: 1rem;">📺 ${series.seriesName}</h4>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            ${categories[series.category].icon} ${series.category} • ${series.episodes.length} Episodes • ${seasons.size} Season${seasons.size > 1 ? 's' : ''}
+                        </p>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            ${Array.from(seasons.entries()).map(([seasonNum, episodes]) => `
+                                <div style="background: var(--dark-bg); padding: 1rem; border-radius: 6px;">
+                                    <h5 style="color: var(--primary-color); margin-bottom: 0.5rem;">Season ${seasonNum} (${episodes.length} episodes)</h5>
+                                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                        ${episodes.map(ep => `E${ep.episodeNumber}: ${ep.episodeTitle}`).join('<br>')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterManageContent() {
+            loadContentTable();
+        }
+
+        function toggleFeatured(contentId) {
+            const content = allContent.find(c => c.id.toString() === contentId.toString());
+            if (content) {
+                content.featured = !content.featured;
+                localStorage.setItem('cinematichub_content', JSON.stringify(allContent));
+                loadContentTable();
+                displayContent();
+                showNotification(`${content.featured ? '⭐ Featured' : '📋 Unfeatured'} "${content.title}"`, 'success');
+            }
+        }
+
+        function deleteContent(contentId) {
+            const content = allContent.find(c => c.id.toString() === contentId.toString());
+            if (content && confirm(`Delete "${content.title}"?`)) {
+                allContent = allContent.filter(c => c.id.toString() !== contentId.toString());
+                filteredContent = filteredContent.filter(c => c.id.toString() !== contentId.toString());
+                
+                localStorage.setItem('cinematichub_content', JSON.stringify(allContent));
+                
+                loadContentTable();
+                displayContent();
+                updateCategoryStats();
+                loadWebSeriesManager();
+                
+                showNotification(`🗑️ Deleted "${content.title}"`, 'warning');
+            }
+        }
+
+        function saveSettings() {
+            const settings = {
+                platformName: document.getElementById('platformName').value,
+                autoPlay: document.getElementById('autoPlaySetting').value,
+                defaultQuality: document.getElementById('defaultQuality').value,
+                searchMode: document.getElementById('searchMode').value
+            };
+            
+            localStorage.setItem('cinematichub_settings', JSON.stringify(settings));
+            showNotification('⚙️ Settings saved successfully with enhanced search!', 'success');
+        }
+
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, type === 'error' ? 5000 : 3000);
+        }
+
+        // Event Listeners
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const videoModal = document.getElementById('videoModal');
+                const adminPanel = document.getElementById('adminPanel');
+                
+                if (videoModal.style.display === 'block') {
+                    closeVideoPlayer();
+                } else if (adminPanel.classList.contains('active')) {
+                    hideAdminPanel();
+                }
+            }
+            
+            if (e.key === 'Enter') {
+                const adminPanel = document.getElementById('adminPanel');
+                const loginSection = document.getElementById('adminLogin');
+                if (adminPanel && adminPanel.classList.contains('active') && 
+                    loginSection && loginSection.classList.contains('active')) {
+                    adminLogin();
+                }
+            }
+        });
+
+        console.log('🎬 Cinematichub Multi-Category Platform with Enhanced Search loaded successfully!');
+        console.log('✅ Features: Real-time search, Movies, Web Series, Anime, Auto-play episodes, Search highlighting');
+    </script>
+</body>
+</html>
